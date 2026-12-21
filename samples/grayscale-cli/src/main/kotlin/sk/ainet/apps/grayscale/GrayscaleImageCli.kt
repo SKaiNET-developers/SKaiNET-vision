@@ -1,8 +1,8 @@
 package sk.ainet.apps.grayscale
 
 import sk.ainet.context.DirectCpuExecutionContext
-import sk.ainet.io.image.argbToPlatformImage
-import sk.ainet.io.image.platformImageToArgb
+import sk.ainet.vision.image.argbToPlatformImage
+import sk.ainet.vision.image.platformImageToArgb
 import sk.ainet.lang.model.compute.Rgb2GrayScale
 import sk.ainet.lang.types.FP32
 import java.awt.image.BufferedImage
