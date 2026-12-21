@@ -1,0 +1,59 @@
+# Same setup as the SKaiNET engine repository's docs/antora-playbook.yml.
+site:
+  title: SKaiNET-vision
+  start_page: skainet-vision::index.adoc
+
+# Keep Antora's content cache inside the project tree so the
+# container can be run as a non-root user (via `docker run --user
+# $(id -u):$(id -g)`). Without this, Antora defaults to
+# `$HOME/.cache/antora` which is unwritable when the container
+# process has no matching passwd entry and $HOME falls back to `/`.
+# The `.cache/` path is already gitignored via the pre-staged
+# `## antora` section in the repo root .gitignore.
+runtime:
+  cache_dir: ./.cache/antora
+
+antora:
+  extensions:
+    # SKaiNET site search (dogfooding SKaiNET-rag): indexes the rendered pages
+    # at build time (Kotlin/Wasm, in-process — hence Node >= 22 in the image)
+    # and publishes _search/search.lrb plus the client-side hybrid engine with
+    # the site. The UI bundle below supplies the search box UX; all queries run
+    # in the visitor's browser, no search server. Installed in the Docker image
+    # from a SKaiNET-rag release tarball (pinned in docs/.docker/package.json).
+    - require: '@skainet/antora-site-search'
+
+content:
+  sources:
+    - url: /antora
+      start_path: docs
+      branches: HEAD
+
+asciidoc:
+  attributes:
+    # LaTeX syntax for stem:[…] and [stem] blocks. MathJax is loaded by
+    # supplemental-ui/partials/footer-scripts.hbs.
+    stem: latexmath
+  extensions:
+    # Local mermaid block processor — renders every `[mermaid]` block
+    # inline by invoking the @mermaid-js/mermaid-cli binary baked into
+    # the Docker image at /opt/antora/node_modules/.bin/mmdc, so builds
+    # do not depend on kroki.io.
+    - /opt/antora/local-mermaid-extension.js
+
+ui:
+  bundle:
+    # SKaiNET-branded UI bundle from the shared skainet-docs-ui repo:
+    #   https://github.com/SKaiNET-developers/skainet-docs-ui
+    # Pinned to a specific tag for reproducible builds. Bumping
+    # this URL to a newer version is a one-line PR.
+    url: https://github.com/SKaiNET-developers/skainet-docs-ui/releases/download/v1.2.0/ui-bundle.zip
+    snapshot: true
+  # Local overrides layered on top of the UI bundle. The footer-scripts
+  # partial is replaced to inject MathJax so stem:[…] / [stem] blocks
+  # render properly; upstream the change to skainet-docs-ui once the
+  # math-in-ops-docs surface stabilises.
+  supplemental_files: ./supplemental-ui
+
+output:
+  dir: ./build/site

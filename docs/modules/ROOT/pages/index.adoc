@@ -1,0 +1,54 @@
+= SKaiNET-vision
+:description: Image input, image transforms and image metadata for SKaiNET.
+
+SKaiNET-vision is the image library of https://github.com/SKaiNET-developers/SKaiNET[SKaiNET].
+The SKaiNET engine holds no use-case code; image code lives here, in the same way as audio code
+lives in https://github.com/SKaiNET-developers/SKaiNET-audio[SKaiNET-audio].
+
+The image steps extend the engine's general transform pipeline. They are not a pipeline of their
+own:
+
+[source,kotlin]
+----
+val input = pipeline<PlatformBitmapImage>()   // engine: skainet-data-transform
+    .resize(256, 256)                          // vision-transform
+    .centerCrop(224)                           // vision-transform
+    .toTensor(ctx)                             // vision-transform
+    .rescale(ctx, 255f)                        // engine
+    .normalize(ctx, ImageNet.mean, ImageNet.std)
+    .apply(image)
+----
+
+== Modules
+
+[cols="1,2,3",options="header"]
+|===
+| Module | Package | Responsibility
+
+| `vision-image`
+| `sk.ainet.vision.image`
+| `PlatformBitmapImage` and the conversion between a platform image and a tensor.
+
+| `vision-transform`
+| `sk.ainet.vision.transform`
+| Image steps for the engine's `Transform` pipeline: `resize`, `crop`, `centerCrop`, `rotate`,
+`pad`, `toTensor`; presets for ImageNet, MNIST and CIFAR-10.
+
+| `vision-media`
+| `sk.ainet.vision.media`
+| Image metadata for tensors: `Image`, `ImageLayout`, `ColorSpace`, `BoundingBox`, `Letterbox`.
+|===
+
+== Status
+
+Nothing is published to Maven Central yet. The code was imported from the SKaiNET engine and is
+built against engine {skainet_version}; see xref:migration.adoc[Migrating from the engine modules].
+
+Known limitation: `Interpolation.BICUBIC` uses bilinear sampling on the targets that store packed
+RGBA (iOS, Linux, JS, Wasm).
+
+== Where to go next
+
+* xref:getting-started.adoc[Getting started]: load an image, letterbox it, attach metadata.
+* xref:architecture.adoc[Architecture and dependency rule]: where this library sits among the
+  SKaiNET repositories.

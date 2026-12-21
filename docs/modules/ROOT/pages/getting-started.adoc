@@ -1,12 +1,13 @@
-== Image and Data API Getting Started
+= Getting started
+:description: Load an image, letterbox it into a detector input and attach image metadata.
 
 [NOTE]
 ====
 **Audience: Kotlin consumers.** This page uses Kotlin syntax and the
 Kotlin-first image/data DSL surface. JVM users can run the snippets as-is.
-If you are still setting up a JVM project, start with
-xref:tutorials/java-getting-started.adoc[Java getting started] for BOM
-setup and JVM flags, then come back here.
+If you are still setting up a JVM project, start with the engine's
+https://skainet-developers.github.io/SKaiNET/skainet/tutorials/java-getting-started.html[Java getting started]
+for BOM setup and JVM flags, then come back here.
 ====
 
 This guide shows how the three image-oriented modules fit together:
@@ -14,9 +15,9 @@ This guide shows how the three image-oriented modules fit together:
 [cols="1,3",options="header"]
 |===
 | Module | Responsibility
-| `skainet-io-image` | Convert between a platform image type and a tensor.
-| `skainet-data-transform` | Build resize / crop / pad / normalize preprocessing pipelines.
-| `skainet-data-media` | Attach image metadata such as layout and color space to an existing tensor.
+| `vision-image` | Convert between a platform image type and a tensor.
+| `vision-transform` | Image steps (resize / crop / pad / to tensor) for the engine's transform pipeline.
+| `vision-media` | Attach image metadata such as layout and color space to an existing tensor.
 |===
 
 By the end you will:
@@ -25,7 +26,7 @@ By the end you will:
 . Letterbox it into a detector-style `(1, 3, H, W)` tensor.
 . Wrap that tensor in the `Image` metadata API.
 
-=== Add the modules
+== Add the modules
 
 For a JVM project, add the image/data modules alongside the CPU backend:
 
@@ -34,17 +35,22 @@ For a JVM project, add the image/data modules alongside the CPU backend:
 dependencies {
     implementation(platform("sk.ainet:skainet-bom:{skainet_version}"))
 
-    implementation("sk.ainet:skainet-backend-cpu-jvm")
-    implementation("sk.ainet:skainet-io-image-jvm")
-    implementation("sk.ainet:skainet-data-transform-jvm")
-    implementation("sk.ainet:skainet-data-media-jvm")
+    implementation("sk.ainet.core:skainet-backend-cpu")
+    implementation("sk.ainet.core:skainet-data-transform")   // general pipeline and tensor steps
+
+    implementation("sk.ainet.vision:vision-image:{vision_version}")
+    implementation("sk.ainet.vision:vision-transform:{vision_version}")
+    implementation("sk.ainet.vision:vision-media:{vision_version}")
 }
 ----
 
 If you only need tensor metadata and do not load or transform platform
-images, `skainet-data-media-jvm` is enough.
+images, `vision-media` is enough.
 
-=== Step 1: Load a platform image
+NOTE: SKaiNET-vision is not published to Maven Central yet. Until the first release, build it
+from source.
+
+== Step 1: Load a platform image
 
 On the JVM, `PlatformBitmapImage` is backed by `BufferedImage`, so you
 can use `ImageIO` and immediately hand the result to SKaiNET:
@@ -52,8 +58,8 @@ can use `ImageIO` and immediately hand the result to SKaiNET:
 [source,kotlin]
 ----
 import sk.ainet.context.DirectCpuExecutionContext
-import sk.ainet.io.image.PlatformBitmapImage
-import sk.ainet.io.image.platformImageSize
+import sk.ainet.vision.image.PlatformBitmapImage
+import sk.ainet.vision.image.platformImageSize
 import java.io.File
 import javax.imageio.ImageIO
 
@@ -69,7 +75,7 @@ println("Loaded image: ${width}x${height}")
 
 `platformImageSize(...)` is the portable way to inspect dimensions.
 
-=== Step 2: Letterbox an image for a detector
+== Step 2: Letterbox an image for a detector
 
 Single-shot object detectors commonly keep aspect ratio, resize the
 image to fit inside a square canvas, and pad the remaining area with a
@@ -82,12 +88,12 @@ converts the letterboxed platform image to an RGB tensor with shape
 
 [source,kotlin]
 ----
-import sk.ainet.data.transform.pad
 import sk.ainet.data.transform.pipeline
 import sk.ainet.data.transform.rescale
-import sk.ainet.data.transform.resize
-import sk.ainet.data.transform.toTensor
-import sk.ainet.io.image.PlatformBitmapImage
+import sk.ainet.vision.image.PlatformBitmapImage
+import sk.ainet.vision.transform.pad
+import sk.ainet.vision.transform.resize
+import sk.ainet.vision.transform.toTensor
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -134,7 +140,7 @@ letterbox offsets from the top-left corner, and together with `scale`
 they are the values you need later when mapping predicted boxes back to
 the original image space.
 
-=== Step 3: Add image metadata to an existing tensor
+== Step 3: Add image metadata to an existing tensor
 
 The `Image` API does not load files and it does not transform pixels.
 Its job is to tell SKaiNET how to interpret a tensor that already
@@ -142,9 +148,9 @@ represents image data.
 
 [source,kotlin]
 ----
-import sk.ainet.data.media.ColorSpace
-import sk.ainet.data.media.Image
-import sk.ainet.data.media.ImageLayout
+import sk.ainet.vision.media.ColorSpace
+import sk.ainet.vision.media.Image
+import sk.ainet.vision.media.ImageLayout
 
 val image = Image.fromTensor(
     tensor = detectorInput,
@@ -165,23 +171,23 @@ tracking which axis is width, height, or channels.
 [NOTE]
 ====
 The same geometry is available without a platform image as
-`sk.ainet.data.media.Letterbox` (`skainet-data-media`): `Letterbox.fit(...)`
+`sk.ainet.vision.media.Letterbox` (`vision-media`): `Letterbox.fit(...)`
 computes `scale` and the offsets, `fillNchw(rgb888)` letterboxes raw RGB888
 bytes, and `toSource(box)` remaps a detection back to the original image.
 `nonMaxSuppression(...)` in the same module does class-aware NMS.
 ====
 
-=== Step 4: Start from a tensor you already have
+== Step 4: Start from a tensor you already have
 
 If your image data already exists as a tensor, you can use
-`skainet-data-media` on its own:
+`vision-media` on its own:
 
 [source,kotlin]
 ----
 import sk.ainet.context.data
-import sk.ainet.data.media.ColorSpace
-import sk.ainet.data.media.Image
-import sk.ainet.data.media.ImageLayout
+import sk.ainet.vision.media.ColorSpace
+import sk.ainet.vision.media.Image
+import sk.ainet.vision.media.ImageLayout
 import sk.ainet.lang.tensor.dsl.tensor
 import sk.ainet.lang.types.FP32
 
@@ -208,11 +214,10 @@ Use them when you are relabeling already-correct data, not when you are
 converting HWC to CHW or RGB to BGR.
 ====
 
-=== Where to go next
+== Where to go next
 
-- xref:how-to/build-tensors.adoc[Build tensors with the data DSL] for
-  lower-level tensor construction patterns.
-- xref:reference/api.adoc[API reference (Dokka)] for the full image/data
-  surface.
-- xref:tutorials/graph-dsl.adoc[Graph DSL] if the next step is feeding
-  these tensors into a compiled compute graph.
+- xref:architecture.adoc[Architecture and dependency rule] for how the image steps relate to the
+  engine's transform pipeline.
+- The engine's
+  https://skainet-developers.github.io/SKaiNET/skainet/how-to/build-tensors.html[Build tensors with the data DSL]
+  for lower-level tensor construction patterns.

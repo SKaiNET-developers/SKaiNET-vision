@@ -1,0 +1,45 @@
+= Migrating from the engine modules
+:description: How to move from the image classes of SKaiNET engine 0.68.0 to SKaiNET-vision.
+
+Until engine {skainet_version} the image code was part of the SKaiNET engine. It moved here with
+its history; see https://github.com/SKaiNET-developers/SKaiNET/issues/1747[SKaiNET issue #1747].
+
+== What changes
+
+[cols="3,3",options="header"]
+|===
+| Engine {skainet_version} | SKaiNET-vision
+
+| artifact `sk.ainet.core:skainet-io-image` +
+package `sk.ainet.io.image`
+| artifact `sk.ainet.vision:vision-image` +
+package `sk.ainet.vision.image`
+
+| package `sk.ainet.app.notebook.tools` (in `skainet-io-image`, JVM)
+| package `sk.ainet.vision.image.tools`
+
+| image classes of `sk.ainet.core:skainet-data-transform` +
+package `sk.ainet.data.transform`
+| artifact `sk.ainet.vision:vision-transform` +
+package `sk.ainet.vision.transform`
+
+| image classes of `sk.ainet.core:skainet-data-media` +
+package `sk.ainet.data.media`
+| artifact `sk.ainet.vision:vision-media` +
+package `sk.ainet.vision.media`
+|===
+
+Class and function names are unchanged, so a migration is a change of dependency coordinates and
+of import lines.
+
+== What does not change
+
+`Transform`, `pipeline()`, `then` and the tensor steps (`normalize`, `rescale`, `scaleAndShift`,
+`clamp`, `reshape`, `flatten`, `squeeze`, `unsqueeze`) stay in the engine module
+`skainet-data-transform`, package `sk.ainet.data.transform`.
+
+== Why the packages are renamed
+
+Engine {skainet_version} still contains the old classes. With new package names both can be on
+one classpath, so a project can migrate file by file and SKaiNET-vision can be released before the
+engine release that removes them.

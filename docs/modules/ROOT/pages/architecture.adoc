@@ -1,0 +1,60 @@
+= Architecture and dependency rule
+:description: Where SKaiNET-vision sits among the SKaiNET repositories, and what it may depend on.
+
+Dependencies point one way only, from use case to engine. SKaiNET-vision depends on the SKaiNET
+engine and on nothing else of the project.
+
+[mermaid]
+----
+flowchart BT
+    core["SKaiNET engine<br/>tensors, ops, backends, IO,<br/>general transform pipeline"]
+    vision["SKaiNET-vision<br/>image IO, image transforms,<br/>layouts, boxes, letterbox"]
+    audio["SKaiNET-audio<br/>WAV, resampling, mel, VAD"]
+    transformers["SKaiNET-transformers<br/>LLM and VLM runtimes,<br/>tokenizers, agents"]
+    blueprints["SKaiNET-cartridge-blueprints<br/>detection, RAG,<br/>LLM-based vision blueprints"]
+    apps["Applications"]
+
+    vision --> core
+    audio --> core
+    transformers --> core
+    transformers -. "optional: image input" .-> vision
+    transformers -. "optional: audio input" .-> audio
+    blueprints --> vision
+    blueprints --> transformers
+    blueprints --> audio
+    apps --> blueprints
+    apps --> vision
+    apps --> transformers
+----
+
+An arrow reads "depends on".
+
+[cols="1,3,3,3",options="header"]
+|===
+| Layer | Repository | May depend on | Must not depend on
+
+| 0 | SKaiNET engine | nothing of the project | everything above
+| 1 | SKaiNET-vision, SKaiNET-audio | the engine | SKaiNET-transformers, blueprints, each other
+| 2 | SKaiNET-transformers | the engine; vision and audio as optional modules | blueprints
+| 3 | SKaiNET-cartridge-blueprints | all below | applications
+| 4 | Applications | all below |
+|===
+
+== Consequences
+
+* A vision blueprint that uses a language model (captioning, visual question answering) is a
+  layer 3 module that depends on both SKaiNET-vision and SKaiNET-transformers. There is no cycle.
+* Preprocessing for a vision-language model (resize, patch layout, normalization) is image work
+  and belongs here.
+* The vision encoder of a vision-language model is part of the model and belongs in
+  SKaiNET-transformers.
+* If code in this repository seems to need SKaiNET-transformers, it is a blueprint and moves up
+  to layer 3.
+
+== Relation to the engine's transform pipeline
+
+The engine module `skainet-data-transform` defines `Transform<I, O>`, `pipeline()`, `then` and the
+tensor steps (`normalize`, `rescale`, `clamp`, `reshape`, `flatten`, `squeeze`, `unsqueeze`).
+`vision-transform` adds extension functions on `Transform<I, PlatformBitmapImage>`. A pipeline can
+therefore mix image steps and tensor steps, and other libraries can add steps for their own input
+types in the same way.

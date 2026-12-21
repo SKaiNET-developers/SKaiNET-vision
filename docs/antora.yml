@@ -1,0 +1,14 @@
+name: skainet-vision
+title: SKaiNET-vision
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+
+asciidoc:
+  attributes:
+    framework_name: SKaiNET-vision
+    # The SKaiNET engine release this library is built against; referenced as
+    # {skainet_version} in dependency snippets (blocks need subs="attributes+").
+    skainet_version: 0.68.0
+    # The release of this library; bump once per release.
+    vision_version: 0.1.0
