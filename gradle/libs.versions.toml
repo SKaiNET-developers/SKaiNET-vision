@@ -1,0 +1,29 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+android-minSdk = "24"
+android-compileSdk = "36"
+kotlinxCoroutines = "1.11.0"
+kotlinxIo = "0.9.3"
+# The SKaiNET engine release this library is built against.
+skainet = "0.68.0"
+
+[libraries]
+skainet-lang-core       = { module = "sk.ainet.core:skainet-lang-core", version.ref = "skainet" }
+skainet-lang-models     = { module = "sk.ainet.core:skainet-lang-models", version.ref = "skainet" }
+skainet-data-api        = { module = "sk.ainet.core:skainet-data-api", version.ref = "skainet" }
+skainet-data-transform  = { module = "sk.ainet.core:skainet-data-transform", version.ref = "skainet" }
+skainet-backend-cpu     = { module = "sk.ainet.core:skainet-backend-cpu", version.ref = "skainet" }
+kotlinx-coroutines      = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+kotlinx-io-core         = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinxIo" }
+kotlin-test             = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+[plugins]
+kotlinMultiplatform         = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinJvm                   = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+vanniktech-mavenPublish     = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
+# No version here: both are resolved once in pluginManagement.plugins {} in settings.gradle.kts.
+skainet-multiplatform       = { id = "sk.ainet.multiplatform" }
+skainet-npmPins             = { id = "sk.ainet.npm-pins" }

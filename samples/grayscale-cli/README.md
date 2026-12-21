@@ -5,13 +5,12 @@ the input dimensions. Transparent pixels are blended over white.
 
 ## Run
 
-From the repository root, build the launcher with a configured SKaiNET development environment.
-See [Build from source](../../docs/modules/ROOT/pages/contributing/build-from-source.adoc).
-The repository build also needs the Android SDK location even for this JVM app.
+From the repository root, build the launcher. The repository build needs JDK 25 and the Android
+SDK location even for this JVM app.
 
 ```sh
-./gradlew :skainet-apps:skainet-grayscale-cli:installDist
-cli=./skainet-apps/skainet-grayscale-cli/build/install/skainet-grayscale-cli/bin/skainet-grayscale-cli
+./gradlew :samples:grayscale-cli:installDist
+cli=./samples/grayscale-cli/build/install/grayscale-cli/bin/grayscale-cli
 "$cli" "input photo.jpg" "gray.png"
 ```
 
@@ -30,7 +29,7 @@ HLO export options have been removed.
 
 ## How it works
 
-The [six-pixel tutorial](../../docs/modules/ROOT/pages/tutorials/grayscale-getting-started.adoc)
+The engine's [six-pixel tutorial](https://skainet-developers.github.io/SKaiNET/skainet/tutorials/grayscale-getting-started.html)
 shows the same 1×1 convolution. The image helpers composite over white before the
 `Rgb2GrayScale` model runs and round its output to the nearest byte.
 Blending before filtering can shift a value near a rounding boundary by one
