@@ -47,9 +47,6 @@ dependencies {
 If you only need tensor metadata and do not load or transform platform
 images, `vision-media` is enough.
 
-NOTE: SKaiNET-vision is not published to Maven Central yet. Until the first release, build it
-from source.
-
 == Step 1: Load a platform image
 
 On the JVM, `PlatformBitmapImage` is backed by `BufferedImage`, so you
