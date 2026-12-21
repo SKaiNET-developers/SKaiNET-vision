@@ -41,8 +41,8 @@ val input = pipeline<PlatformBitmapImage>()   // engine: skainet-data-transform
 
 == Status
 
-Nothing is published to Maven Central yet. The code was imported from the SKaiNET engine and is
-built against engine {skainet_version}; see xref:migration.adoc[Migrating from the engine modules].
+The modules are on Maven Central under the group `sk.ainet.vision`, version {vision_version}. The
+code was imported from the SKaiNET engine and is built against engine {skainet_version}; see xref:migration.adoc[Migrating from the engine modules].
 
 Known limitation: `Interpolation.BICUBIC` uses bilinear sampling on the targets that store packed
 RGBA (iOS, Linux, JS, Wasm).

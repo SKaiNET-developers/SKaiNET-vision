@@ -6,6 +6,11 @@ All notable changes to SKaiNET-vision are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
+First release. The code is the image code of the SKaiNET engine, moved here; it is built against
+engine 0.68.0.
+
 ### Added
 
 - **Image code imported from the SKaiNET engine with its history**

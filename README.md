@@ -1,4 +1,5 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Maven Central](https://img.shields.io/maven-central/v/sk.ainet.vision/vision-image.svg)](https://central.sonatype.com/artifact/sk.ainet.vision/vision-image)
 
 # SKaiNET-vision
 
@@ -27,13 +28,20 @@ val input = pipeline<PlatformBitmapImage>()   // engine: skainet-data-transform
 | `vision-media` | `sk.ainet.vision.media` | Image metadata for tensors: `Image`, `ImageLayout`, `ColorSpace`, `BoundingBox`, `Letterbox`. |
 | `samples/grayscale-cli` | | Converts a picture to grayscale with a 1×1 convolution. Not published. |
 
-## Status
+## Using the published artifacts
 
-Nothing is published to Maven Central yet. The code was imported from the SKaiNET engine
-(engine `develop` at `96f6244b`, see
+The modules publish to Maven Central under the `sk.ainet.vision` group, artifact ID = module name:
+
+```kotlin
+dependencies {
+    implementation("sk.ainet.vision:vision-transform:0.1.0")   // pulls vision-image transitively
+    implementation("sk.ainet.vision:vision-media:0.1.0")
+}
+```
+
+The code was imported from the SKaiNET engine (engine `develop` at `96f6244b`, see
 [SKaiNET #1747](https://github.com/SKaiNET-developers/SKaiNET/issues/1747)) and is built against
-engine 0.68.0. Coordinates after the first release: group `sk.ainet.vision`, artifact ID = module
-name.
+engine 0.68.0.
 
 Known limitation: `Interpolation.BICUBIC` uses bilinear sampling on the targets that store
 packed RGBA (iOS, Linux, JS, Wasm).
