@@ -15,7 +15,7 @@ val input = pipeline<PlatformBitmapImage>()   // engine: skainet-data-transform
     .centerCrop(224)                           // vision-transform
     .toTensor(ctx)                             // vision-transform
     .rescale(ctx, 255f)                        // engine
-    .normalize(ctx, ImageNet.mean, ImageNet.std)
+    .normalize(ctx, ImageNet.mean, ImageNet.std, channelAxis = 1)
     .apply(image)
 ----
 

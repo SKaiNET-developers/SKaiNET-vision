@@ -1,14 +1,14 @@
 = Migrating from the engine modules
 :description: How to move from the image classes of SKaiNET engine 0.68.0 to SKaiNET-vision.
 
-Until engine {skainet_version} the image code was part of the SKaiNET engine. It moved here with
+Until engine 0.68.0 the image code was part of the SKaiNET engine. It moved here with
 its history; see https://github.com/SKaiNET-developers/SKaiNET/issues/1747[SKaiNET issue #1747].
 
 == What changes
 
 [cols="3,3",options="header"]
 |===
-| Engine {skainet_version} | SKaiNET-vision
+| Engine 0.68.0 | SKaiNET-vision
 
 | artifact `sk.ainet.core:skainet-io-image` +
 package `sk.ainet.io.image`
@@ -40,6 +40,6 @@ of import lines.
 
 == Why the packages are renamed
 
-Engine {skainet_version} still contains the old classes. With new package names both can be on
+Engine 0.68.0 still contains the old classes. With new package names both can be on
 one classpath, so a project can migrate file by file and SKaiNET-vision can be released before the
 engine release that removes them.

@@ -8,6 +8,7 @@ package sk.ainet.vision.transform
 import sk.ainet.data.transform.*
 import sk.ainet.context.ExecutionContext
 import sk.ainet.vision.image.PlatformBitmapImage
+import sk.ainet.lang.tensor.Shape
 import sk.ainet.lang.tensor.Tensor
 import sk.ainet.lang.types.FP16
 
@@ -22,7 +23,7 @@ import sk.ainet.lang.types.FP16
  *     .centerCrop(224)
  *     .toTensor(ctx)
  *     .rescale(ctx, 255f)
- *     .normalize(ctx, ImageNet.mean, ImageNet.std)
+ *     .normalize(ctx, ImageNet.mean, ImageNet.std, channelAxis = 1)
  * ```
  */
 
@@ -129,7 +130,7 @@ public fun imageNetPreprocessing(ctx: ExecutionContext): Transform<PlatformBitma
         .centerCrop(224)
         .toTensor(ctx)
         .rescale(ctx, 255f)
-        .normalize(ctx, ImageNet.mean, ImageNet.std)
+        .normalize(ctx, ImageNet.mean, ImageNet.std, channelAxis = 1)
 }
 
 /**
@@ -149,7 +150,8 @@ public fun mnistPreprocessing(ctx: ExecutionContext): Transform<PlatformBitmapIm
         .resize(28, 28)
         .toTensor(ctx)
         .rescale(ctx, 255f)
-        .normalize(ctx, MNISTNorm.mean, MNISTNorm.std)
+        .then(ChannelMean(ctx))
+        .normalize(ctx, MNISTNorm.mean, MNISTNorm.std, channelAxis = 1)
 }
 
 /**
@@ -169,5 +171,23 @@ public fun cifar10Preprocessing(ctx: ExecutionContext): Transform<PlatformBitmap
         .resize(32, 32)
         .toTensor(ctx)
         .rescale(ctx, 255f)
-        .normalize(ctx, CIFAR10Norm.mean, CIFAR10Norm.std)
+        .normalize(ctx, CIFAR10Norm.mean, CIFAR10Norm.std, channelAxis = 1)
+}
+
+/**
+ * Averages the color channels of an image tensor `[N, C, H, W]` into one: `[N, 1, H, W]`. [toTensor] always gives
+ * three channels, and a model trained on grayscale images takes one.
+ */
+internal class ChannelMean(private val ctx: ExecutionContext) : Transform<Tensor<FP16, Float>, Tensor<FP16, Float>> {
+
+    override fun apply(input: Tensor<FP16, Float>): Tensor<FP16, Float> {
+        require(input.rank == 4) { "ChannelMean needs a tensor [N, C, H, W], got ${input.shape}" }
+        val mean = ctx.ops.mean(input, dim = 1)
+        return ctx.ops.reshape(mean, getOutputShape(input.shape))
+    }
+
+    override fun getOutputShape(inputShape: Shape): Shape =
+        Shape(inputShape[0], 1, inputShape[2], inputShape[3])
+
+    override fun toString(): String = "ChannelMean"
 }
