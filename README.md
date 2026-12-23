@@ -15,7 +15,7 @@ val input = pipeline<PlatformBitmapImage>()   // engine: skainet-data-transform
     .centerCrop(224)                           // vision-transform
     .toTensor(ctx)                             // vision-transform
     .rescale(ctx, 255f)                        // engine
-    .normalize(ctx, ImageNet.mean, ImageNet.std)
+    .normalize(ctx, ImageNet.mean, ImageNet.std, channelAxis = 1)
     .apply(image)
 ```
 
@@ -41,7 +41,7 @@ dependencies {
 
 The code was imported from the SKaiNET engine (engine `develop` at `96f6244b`, see
 [SKaiNET #1747](https://github.com/SKaiNET-developers/SKaiNET/issues/1747)) and is built against
-engine 0.68.0.
+engine 0.69.0.
 
 Known limitation: `Interpolation.BICUBIC` uses bilinear sampling on the targets that store
 packed RGBA (iOS, Linux, JS, Wasm).

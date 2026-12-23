@@ -6,6 +6,25 @@ All notable changes to SKaiNET-vision are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Built against engine 0.69.0** (was 0.68.0). Engine 0.69.0 no longer contains the image classes, so the old
+  and the new classes can no longer be on one classpath with it; the migration page names 0.68.0 as the last
+  engine version that has them.
+
+### Fixed
+
+- **`ImageNet`, `CIFAR10Norm` and `MNISTNorm` are defined here** (`vision-transform`): 0.1.0 named them in its
+  changelog but took them from the engine's `sk.ainet.data.transform`, which has them only up to 0.68.0. With engine
+  0.69.0 this library did not compile, and the presets of 0.1.0 can not find them. The constants are now in `sk.ainet.vision.transform`; code that
+  imported them from `sk.ainet.data.transform` changes the import.
+- **The presets run** (`vision-transform`): `imageNetPreprocessing`, `cifar10Preprocessing` and `mnistPreprocessing`
+  threw `Number of channels (224) must match mean/std length (3)`, because they normalized along the last axis of a
+  tensor `[N, C, H, W]`. They now pass `channelAxis = 1`. The example in the README and on the docs homepage had
+  the same error. The presets had no test; `PresetsJvmTest` runs all three.
+- **`mnistPreprocessing` gives one channel** (`vision-transform`): `[1, 1, 28, 28]`, the mean of the three color
+  channels, where it would have given three channels to a one-value statistic.
+
 ## [0.1.0] - 2026-12-21
 
 First release. The code is the image code of the SKaiNET engine, moved here; it is built against
