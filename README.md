@@ -34,8 +34,8 @@ The modules publish to Maven Central under the `sk.ainet.vision` group, artifact
 
 ```kotlin
 dependencies {
-    implementation("sk.ainet.vision:vision-transform:0.1.0")   // pulls vision-image transitively
-    implementation("sk.ainet.vision:vision-media:0.1.0")
+    implementation("sk.ainet.vision:vision-transform:0.1.1")   // pulls vision-image transitively
+    implementation("sk.ainet.vision:vision-media:0.1.1")
 }
 ```
 
