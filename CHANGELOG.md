@@ -6,6 +6,12 @@ All notable changes to SKaiNET-vision are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+Built against engine 0.69.0, the first engine release without the image classes. Use this version with engine
+0.69.0 or later: 0.1.0 takes three constants from the engine that 0.69.0 no longer has. The presets work for the
+first time.
+
 ### Changed
 
 - **Built against engine 0.69.0** (was 0.68.0). Engine 0.69.0 no longer contains the image classes, so the old

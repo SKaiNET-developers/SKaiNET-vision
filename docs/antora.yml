@@ -11,4 +11,4 @@ asciidoc:
     # {skainet_version} in dependency snippets (blocks need subs="attributes+").
     skainet_version: 0.69.0
     # The release of this library; bump once per release.
-    vision_version: 0.1.0
+    vision_version: 0.1.1
