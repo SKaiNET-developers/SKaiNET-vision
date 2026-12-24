@@ -54,13 +54,13 @@ can use `ImageIO` and immediately hand the result to SKaiNET:
 
 [source,kotlin]
 ----
-import sk.ainet.context.DirectCpuExecutionContext
+import sk.ainet.context.CpuExecutionContext
 import sk.ainet.vision.image.PlatformBitmapImage
 import sk.ainet.vision.image.platformImageSize
 import java.io.File
 import javax.imageio.ImageIO
 
-val ctx = DirectCpuExecutionContext.create()
+val ctx = CpuExecutionContext.create()
 
 val input: PlatformBitmapImage =
     ImageIO.read(File("input.jpg"))

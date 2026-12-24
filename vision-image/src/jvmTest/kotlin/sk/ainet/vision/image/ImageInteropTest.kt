@@ -1,6 +1,6 @@
 package sk.ainet.vision.image
 
-import sk.ainet.context.DefaultDataExecutionContext
+import sk.ainet.context.DataOnlyExecutionContext
 import sk.ainet.lang.tensor.Shape
 import sk.ainet.lang.types.FP16
 import sk.ainet.lang.types.FP32
@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class ImageInteropTest {
-    private val ctx = DefaultDataExecutionContext()
+    private val ctx = DataOnlyExecutionContext()
 
     @Test
     fun roundsRgbValuesBeforePacking() {

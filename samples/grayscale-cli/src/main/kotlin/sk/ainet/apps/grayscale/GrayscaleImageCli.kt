@@ -1,6 +1,6 @@
 package sk.ainet.apps.grayscale
 
-import sk.ainet.context.DirectCpuExecutionContext
+import sk.ainet.context.CpuExecutionContext
 import sk.ainet.vision.image.argbToPlatformImage
 import sk.ainet.vision.image.platformImageToArgb
 import sk.ainet.lang.model.compute.Rgb2GrayScale
@@ -80,7 +80,7 @@ private fun temporaryOutput(directory: Path): Path {
 }
 
 private fun grayscale(source: BufferedImage): BufferedImage {
-    val context = DirectCpuExecutionContext.create()
+    val context = CpuExecutionContext.create()
     val model = Rgb2GrayScale().create(context)
     // A 1×1 filter has no neighboring rows. Bound tensor memory even for large photos.
     val output = BufferedImage(source.width, source.height, BufferedImage.TYPE_BYTE_GRAY)
