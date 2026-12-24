@@ -6,6 +6,15 @@ All notable changes to SKaiNET-vision are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Built against engine 0.70.0** (was 0.69.0)
+  ([#13](https://github.com/SKaiNET-developers/SKaiNET-vision/issues/13)). Engine 0.70.0 renames the execution
+  contexts and takes the operations off the tensor. The sources of this library needed no change, and its public
+  API is the same. Tests, the grayscale sample and the getting-started page use the new engine names:
+  `CpuExecutionContext` for `DirectCpuExecutionContext`, and `DataTensor` for `VoidOpsTensor`. Code of your own
+  that computes with tensors follows the migration tables in the engine changelog for 0.70.0.
+
 ## [0.1.1] - 2026-12-23
 
 Built against engine 0.69.0, the first engine release without the image classes. Use this version with engine

@@ -5,7 +5,7 @@
 
 package sk.ainet.vision.transform
 
-import sk.ainet.context.DirectCpuExecutionContext
+import sk.ainet.context.CpuExecutionContext
 import java.awt.Color
 import java.awt.image.BufferedImage
 import kotlin.math.abs
@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
  */
 class PresetsJvmTest {
 
-    private val ctx = DirectCpuExecutionContext()
+    private val ctx = CpuExecutionContext()
 
     private fun image(width: Int, height: Int, color: Color): BufferedImage {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
