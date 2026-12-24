@@ -6,6 +6,10 @@ All notable changes to SKaiNET-vision are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-24
+
+Built against engine 0.70.0. Use this version with engine 0.70.0 or later. No change in this library's own code.
+
 ### Changed
 
 - **Built against engine 0.70.0** (was 0.69.0)
